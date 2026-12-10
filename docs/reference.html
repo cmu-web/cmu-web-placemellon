@@ -196,8 +196,9 @@
                     <ul>
                       <li><code>bust</code>: the bust of Scotty in his red scarf.</li>
                       <li
-                        ><code>profile</code>: a round Scotty profile picture. A rectangular request
-                        redirects to a square using the smaller dimension.</li
+                        ><code>profile</code>: a Scotty profile picture, round unless
+                        <code>shape=square</code>. A rectangular request redirects to a square using
+                        the smaller dimension.</li
                       >
                       <li
                         ><code>recumbent</code>: Scotty in a play bow. With <code>question</code>,
@@ -221,6 +222,18 @@
                     >Flag. Add a white-to-gray background to the Scotty bust. Requires
                     <code>scotty=bust</code>.</td
                   ><td>Transparent</td></tr
+                ><tr
+                  ><th scope="row"><code>shape</code></th
+                  ><td
+                    ><code>round</code>, a circle in a white ring, or <code>square</code>, edge to
+                    edge on a white-to-gray background. Requires <code>scotty=profile</code>.</td
+                  ><td><code>round</code></td></tr
+                ><tr
+                  ><th scope="row"><code>square</code></th
+                  ><td
+                    >Flag. Short for <code>shape=square</code> with <code>profile</code>, the short
+                    form of <code>scotty=profile</code>.</td
+                  ><td>Round</td></tr
                 ><tr
                   ><th scope="row"><code>solid</code></th
                   ><td>Flag. Fill the image with a CMU brand color.</td><td>Photo</td></tr
@@ -248,8 +261,8 @@
               >Choose one of <code>scotty</code> and <code>solid</code>, and one of
               <code>text</code> and <code>wordmark</code>. Photo options (<code>category</code>,
               <code>random</code> and grayscale) do not combine with drawn images. Supply
-              <code>category</code>, <code>color</code> and <code>scotty</code> once each. Unknown
-              parameter names are rejected.</p
+              <code>category</code>, <code>color</code>, <code>scotty</code> and
+              <code>shape</code> once each. Unknown parameter names are rejected.</p
             >
             <h2 id="categories" class="rule-top">Category Values</h2
             ><table class="alternate cmu-full"

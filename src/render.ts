@@ -129,7 +129,9 @@ export function questionSvg(w: number, h: number, rampant = false): string {
 
 // A round profile picture: a white ring around Scotty on the slight
 // gradient, large enough that the circle crops the tip of his scarf
-export function profileSvg(size: number): string {
+// A square profile picture is the same Scotty on the gradient, edge to edge,
+// with no ring
+export function profileSvg(size: number, shape: "round" | "square" = "round"): string {
   const r = 160,
     // A white ring, 2.5% of the size but never under 2 pixels, so it shows
     // on colored backgrounds at small sizes too
@@ -137,12 +139,18 @@ export function profileSvg(size: number): string {
     s = 280 / HEAD.h,
     x = r - (HEAD.w * s) / 2 + 6,
     y = 34;
+  const art = `<g transform="translate(${+x.toFixed(2)} ${y}) scale(${+s.toFixed(5)})">${head}</g>`;
+  if (shape === "square")
+    return (
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 320 320">` +
+      `<defs>${GRADIENT}</defs><rect width="320" height="320" fill="url(#bg)"/>${art}</svg>`
+    );
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 320 320">` +
     `<defs>${GRADIENT}<clipPath id="inside"><circle cx="${r}" cy="${r}" r="${r - ring}"/></clipPath></defs>` +
     `<circle cx="${r}" cy="${r}" r="${r}" fill="#fff"/>` +
     `<g clip-path="url(#inside)"><rect width="320" height="320" fill="url(#bg)"/>` +
-    `<g transform="translate(${+x.toFixed(2)} ${y}) scale(${+s.toFixed(5)})">${head}</g></g></svg>`
+    `${art}</g></svg>`
   );
 }
 

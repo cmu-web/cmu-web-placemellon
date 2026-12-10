@@ -16,6 +16,7 @@
     solidOptions = $("pm-solid-options"),
     scottyOptions = $("pm-scotty-options"),
     questionOptions = $("pm-question-options"),
+    profileOptions = $("pm-profile-options"),
     color = $("pm-color"),
     format = $("pm-format"),
     url = $("pm-url"),
@@ -59,6 +60,10 @@
   function show() {
     return document.querySelector('input[name="pm-solid-show"]:checked').value;
   }
+  // The profile picture's shape: round or square
+  function shape() {
+    return document.querySelector('input[name="pm-profile-shape"]:checked').value;
+  }
   function look() {
     return document.querySelector('input[name="pm-scotty-look"]:checked').value;
   }
@@ -91,6 +96,7 @@
     solidOptions.hidden = k !== "solid";
     scottyOptions.hidden = k !== "bust";
     questionOptions.hidden = k !== "question";
+    profileOptions.hidden = k !== "profile";
     // Photos come as JPEG or WebP; drawn images as SVG or PNG
     var types = photo ? ["jpg", "webp"] : ["svg", "png"];
     Array.prototype.forEach.call(format.options, function (o) {
@@ -122,6 +128,7 @@
     // question mark and gradient add to it
     if (k === "bust" || k === "profile") q.push("scotty=" + k);
     if (k === "bust" && look() === "gradient") q.push("gradient");
+    if (k === "profile" && shape() === "square") q.push("shape=square");
     if (k === "question") q.push("scotty=" + pose(), "question");
     // The bio placeholder is the wordmark on no color. The Builder never
     // writes ?bio: only Production Assets shows it, to count live sites.
@@ -202,6 +209,7 @@
     if (start.has(pair[0])) pair[1].checked = true;
   });
   if (start.has("gradient")) $("pm-scotty-gradient").checked = true;
+  if (start.get("shape") === "square") $("pm-profile-square").checked = true;
   // ?category=any picks Any, since the form starts on Campus
   var wanted = start.get("category");
   if (wanted === "any") category.value = "";

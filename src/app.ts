@@ -28,6 +28,8 @@ const OPTIONS = [
   "wordmark",
   "bio",
   "profile",
+  "shape",
+  "square",
   "text",
   "color",
   "gradient",
@@ -43,11 +45,16 @@ const LISTED = OPTIONS.filter((o) => o !== "grid");
 const SCOTTY = ["bust", "profile", "recumbent", "rampant"] as const;
 export type Scotty = (typeof SCOTTY)[number];
 
+// The profile picture's shape: round (in a white ring) or square
+const SHAPES = ["round", "square"] as const;
+export type Shape = (typeof SHAPES)[number];
+
 export interface Options {
   category?: string;
   photo?: string;
   random: boolean;
   scotty?: Scotty;
+  shape: Shape;
   question: boolean;
   solid: boolean;
   wordmark: boolean;
@@ -95,6 +102,17 @@ export function parseOptions(query: Record<string, unknown>, gray = false): Opti
       `No color "${color}". Use a CMU brand color: ${Object.keys(COLORS).join(", ")}.`,
     );
   const question = "question" in query;
+  const shape = query.shape;
+  if (shape !== undefined && typeof shape !== "string")
+    throw new OptionError(400, "Give ?shape once.");
+  if (shape !== undefined && !(SHAPES as readonly string[]).includes(shape))
+    throw new OptionError(404, `No ?shape=${shape}. Try ${SHAPES.join(", ")}.`);
+  // ?square is short for ?shape=square, and goes with ?profile, the short
+  // form of ?scotty=profile
+  const square = "square" in query;
+  if (square && shape !== undefined) throw new OptionError(400, "Pick one of ?square or ?shape.");
+  if (square && !("profile" in query))
+    throw new OptionError(400, "Use ?square with ?profile, or ?shape=square with ?scotty=profile.");
   // Production Assets' addresses name a purpose, so each can change on its own,
   // and only that page shows them, so the server logs show which live sites
   // use each: ?bio (a bio page, now ?solid&wordmark), ?bio=list (a person in
@@ -128,6 +146,7 @@ export function parseOptions(query: Record<string, unknown>, gray = false): Opti
     color,
     random: "random" in query,
     scotty,
+    shape: square ? "square" : ((shape as Shape | undefined) ?? "round"),
     question,
     solid: "solid" in query || (bio !== undefined && !bioList),
     wordmark: "wordmark" in query || (bio !== undefined && !bioList),
@@ -152,6 +171,8 @@ export function parseOptions(query: Record<string, unknown>, gray = false): Opti
   // Scotty alone in these poses is still to come
   if (o.gradient && o.scotty !== "bust")
     throw new OptionError(400, "Use ?gradient with ?scotty=bust.");
+  if (shape !== undefined && o.scotty !== "profile")
+    throw new OptionError(400, "Use ?shape with ?scotty=profile.");
   if (o.wordmark && !o.solid) throw new OptionError(400, "Use ?wordmark with ?solid.");
   if (o.text && !o.solid) throw new OptionError(400, "Use ?text with ?solid.");
   if (o.text && o.wordmark) throw new OptionError(400, "Pick one of ?text or ?wordmark.");
@@ -342,11 +363,11 @@ export function createApp(catalog: Catalog, get: typeof fetch = fetch) {
       const s = o.scotty;
       const svg =
         s === "profile"
-          ? profileSvg(w)
+          ? profileSvg(w, o.shape)
           : !o.question
             ? scottySvg(w, h, o.gradient, s)
             : questionSvg(w, h, s === "rampant");
-      const key = `scotty=${s} ${w}x${h}${o.question ? " question" : ""}${o.gradient ? " gradient" : ""}${png ? " png" : ""}`;
+      const key = `scotty=${s} ${w}x${h}${o.shape === "square" ? " square" : ""}${o.question ? " question" : ""}${o.gradient ? " gradient" : ""}${png ? " png" : ""}`;
       void send(res, key, () => draw(svg));
       return;
     }

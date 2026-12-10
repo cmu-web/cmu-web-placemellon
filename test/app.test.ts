@@ -296,6 +296,8 @@ describe("routes", () => {
       ["/48/48?scotty=profile", 48, 48, /svg/],
       ["/320/180.png?scotty=bust", 320, 180, /png/],
       ["/64.png?scotty=profile", 64, 64, /png/],
+      ["/64?scotty=profile&shape=square", 64, 64, /svg/],
+      ["/64.png?profile&square", 64, 64, /png/],
       ["/600/750?solid&wordmark", 600, 750, /svg/],
       ["/800/300.png?solid&wordmark", 800, 300, /png/],
       ["/600/750?scotty=bust", 600, 750, /svg/],
@@ -350,6 +352,15 @@ describe("routes", () => {
     // ?profile is ?scotty=profile
     const profile = await get("/120.png?profile");
     expect(profile.body.equals((await get("/120.png?scotty=profile")).body)).toBe(true);
+    // ?shape=round is the default, and ?profile&square is ?scotty=profile&shape=square
+    expect((await get("/120.png?scotty=profile&shape=round")).body.equals(profile.body)).toBe(true);
+    const square = await get("/120.png?profile&square");
+    expect(square.body.equals((await get("/120.png?scotty=profile&shape=square")).body)).toBe(true);
+    // The round picture's corners are see-through; the square one's are gray
+    const topLeft = async (b: Buffer) =>
+      sharp(b).extract({ left: 0, top: 0, width: 1, height: 1 }).ensureAlpha().raw().toBuffer();
+    expect((await topLeft(profile.body))[3]).toBe(0);
+    expect((await topLeft(square.body))[3]).toBe(255);
     // ?bio=list is ?scotty=profile, square like it
     const list = await get("/120.png?bio=list");
     expect(list.body.equals((await get("/120.png?scotty=profile")).body)).toBe(true);
@@ -618,6 +629,13 @@ describe("routes", () => {
       ["/90/60?scotty=recumbent&question&text", 400, "Use ?text with ?solid"],
       ["/90/60?scotty=recumbent&question&color=teal-thread", 400, "Use ?color with ?solid"],
       ["/90/60?scotty=profile&gradient", 400, "Use ?gradient with ?scotty=bust"],
+      ["/90?scotty=profile&shape=oval", 404, "round, square"],
+      ["/90?scotty=profile&shape=square&shape=round", 400, "Give ?shape once"],
+      ["/90/60?scotty=bust&shape=square", 400, "Use ?shape with ?scotty=profile"],
+      ["/90?shape=square", 400, "Use ?shape with ?scotty=profile"],
+      ["/90?scotty=profile&square", 400, "Use ?square with ?profile"],
+      ["/90?square", 400, "Use ?square with ?profile"],
+      ["/90?profile&square&shape=square", 400, "Pick one of ?square or ?shape"],
       ["/90/60?gradient", 400, "Use ?gradient with ?scotty=bust"],
       ["/90/60?color=teal-thread", 400, "Use ?color with ?solid"],
       ["/90/60?solid&color=purple", 404, "Use a CMU brand color"],
@@ -641,6 +659,10 @@ describe("routes", () => {
       .get("/96/64.png?scotty=profile")
       .expect(302)
       .expect("Location", "/64.png?scotty=profile");
+    await request(app)
+      .get("/96/64?profile&square")
+      .expect(302)
+      .expect("Location", "/64?profile&square");
   });
 
   it("serves the bundled docs at /", async () => {
