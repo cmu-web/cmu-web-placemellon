@@ -195,7 +195,10 @@ release line; close proposals for odd-numbered lines.
 A release publishes a container image to GitHub Container Registry and the
 Ruby gem in `packages/ruby/` to RubyGems.org, both at the release's version.
 
-1. Start from an up-to-date `main` with passing CI and a clean working tree.
+1. Pull `main` right before you start (`git pull --rebase`), with passing
+   CI and a clean working tree. The Update Preview Images workflow commits
+   new preview images to `main` a few minutes after a push that changes the
+   docs.
 2. Choose a major version for incompatible URL or option changes, a minor
    version for new features or runtime changes, or a patch for fixes and
    dependency updates.
@@ -211,8 +214,15 @@ Ruby gem in `packages/ruby/` to RubyGems.org, both at the release's version.
    `1.4.0`, with no `v`, set in `.npmrc`). Review the commit and
    tag before publishing.
 
-4. Push `main` and the specific new tag together. The version tag starts
-   the Publish Image and Publish Gem workflows.
+4. Push `main` and the specific new tag together, atomically, so a
+   rejected `main` doesn't publish the tag alone:
+
+   ```bash
+   git push --atomic origin main 1.4.0
+   ```
+
+   The version tag starts the Publish Image and Publish Gem workflows.
+
 5. Confirm both workflows passed, create the tag's GitHub release with its
    notes and record the image's digest.
 
