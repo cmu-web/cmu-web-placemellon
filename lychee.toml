@@ -1,0 +1,28 @@
+# Settings for lychee, the link checker. npm run check:links checks the
+# docs' own links and anchors offline; the Check Links workflow checks their
+# links to other sites weekly.
+
+# Check that each #fragment names an id on its page
+include_fragments = "anchor-only"
+# Resolve a folder link to its index.html, as the service does
+index_files = ["index.html"]
+
+# Read links that start with // (e.g., //www.cmu.edu/favicon.ico) as https
+remap = ['^file://([^/]+)/ https://$1/']
+
+exclude = [
+  # Google Forms, which ask for a CMU sign-in and so answer 401
+  '^https://docs\.google\.com/forms/',
+  # CMU's giving site, which refuses automated requests with 403
+  '^https://givenow\.cmu\.edu/',
+]
+
+# Send requests to other sites slowly, and retry, to stay under rate limits
+max_concurrency = 8
+host_concurrency = 2
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+# Accept 429 (Too Many Requests): the site is up and limiting requests
+accept = ["100..=103", "200..=299", "429"]
+user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"

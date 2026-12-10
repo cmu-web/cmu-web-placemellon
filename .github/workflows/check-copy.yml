@@ -1,7 +1,8 @@
 name: Check Copy
 
 # Copy rules a machine can check. Sizes in prose use the multiplication sign
-# ("1200 × 630"); the letter x is only for code and file names.
+# ("1200 × 630"); the letter x is only for code and file names. Links between
+# docs pages and to their anchors resolve.
 on:
   push:
     branches: [main]
@@ -24,3 +25,26 @@ jobs:
             echo "::error::Write sizes with × (1200 × 630), not the letter x."
             exit 1
           fi
+
+  # Check the docs' own links and anchors (npm run check:links)
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Install lychee from its release, checked against the release's
+      # SHA-256
+      - name: Install lychee
+        env:
+          LYCHEE_VERSION: "0.24.2"
+          LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+        run: |
+          archive="$RUNNER_TEMP/lychee.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-v$LYCHEE_VERSION/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$LYCHEE_SHA256  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lychee-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+      - run: node scripts/check-links.mjs

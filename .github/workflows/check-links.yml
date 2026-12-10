@@ -1,0 +1,48 @@
+# Checks the docs' links to other sites with lychee weekly, using the
+# settings in lychee.toml, and opens an issue listing the broken ones, or
+# updates the one already open. npm run check:links covers the docs' own
+# links and anchors.
+name: Check Links
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 13 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Check http and https links only; the docs' own files are left to
+      # npm run check:links
+      - id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml --scheme https --scheme http --no-progress docs
+          output: lychee/out.md
+          fail: false
+      - name: Find the open issue
+        if: steps.lychee.outputs.exit_code != 0
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+            --search 'in:title "Broken Links in the Docs"' --json number --jq '.[0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - if: steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@fca9117c27cdc29c6c4db3b86c48e4115a786710 # v6.0.0
+        with:
+          title: Broken Links in the Docs
+          content-filepath: lychee/out.md
+          issue-number: ${{ steps.issue.outputs.number }}

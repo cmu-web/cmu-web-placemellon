@@ -6,3 +6,6 @@ packages/ruby/Gemfile.lock
 packages/ruby/pkg/
 packages/ruby/LICENSE
 packages/ruby/VERSION
+
+# lychee's link cache
+.lycheecache

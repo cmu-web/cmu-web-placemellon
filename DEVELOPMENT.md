@@ -128,6 +128,26 @@ Tests cover URL options, sizing, rendering, selection, caching and expired
 preview links. They start local HTTP servers and require loopback ports.
 They do not contact CMU Selects.
 
+### Check Links
+
+`npm run check:links` checks the links between docs pages, to their images,
+scripts and styles, and to `#` anchors, which must match an `id` on the
+target page. It reads the files in `docs/` offline with
+[lychee](https://lychee.cli.rs/), using the settings in `lychee.toml`. It
+isn't part of `make check`, since lychee isn't in the image; the Check Copy
+workflow runs it on every push and pull request.
+
+The command uses `lychee` from your `PATH`, or runs it through Nix when
+`nix` is installed. Otherwise, install it with Homebrew
+(`brew install lychee`), Cargo (`cargo install lychee`) or a release binary
+from [lychee's releases](https://github.com/lycheeverse/lychee/releases).
+
+Links to other sites aren't part of it. The
+[Check Links workflow](.github/workflows/check-links.yml) checks them
+weekly and opens an issue listing the broken ones, or updates the one
+already open. Exclude a link in `lychee.toml` only when no checker can
+reach it, with a comment saying why.
+
 ### Linting and Formatting
 
 ```bash
